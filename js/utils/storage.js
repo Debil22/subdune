@@ -2,7 +2,7 @@
 
 export function createSafeStorage() {
   try {
-    const probe = '__antisub_probe__';
+    const probe = '__subdune_probe__';
     globalThis.localStorage.setItem(probe, '1');
     globalThis.localStorage.removeItem(probe);
     return globalThis.localStorage;

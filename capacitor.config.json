@@ -1,13 +1,13 @@
 {
-  "appId": "com.antisub.app",
-  "appName": "AntiSubscriptions",
+  "appId": "com.subdune.app",
+  "appName": "Subdune",
   "webDir": "dist",
   "android": {
     "adjustMarginsForEdgeToEdge": "auto"
   },
   "plugins": {
     "LocalNotifications": {
-      "smallIcon": "ic_stat_antisub",
+      "smallIcon": "ic_stat_subdune",
       "iconColor": "#8B7DFF"
     }
   }

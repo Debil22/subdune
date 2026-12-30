@@ -148,7 +148,7 @@ async function exportData() {
     else if (result === 'downloaded') toast('Файл экспорта скачан');
     else if (result === 'canceled') toast('Экспорт отменён');
   } catch (error) {
-    console.warn('[antisub] Не удалось экспортировать данные', error);
+    console.warn('[subdune] Не удалось экспортировать данные', error);
     toast('Не удалось экспортировать данные', 'error');
   }
 }
@@ -186,7 +186,7 @@ function checkReminders() {
       currency: store.state.settings.currency,
       rates: store.state.rates,
     }).catch((error) => {
-      console.warn('[antisub] Не удалось синхронизировать уведомления', error);
+      console.warn('[subdune] Не удалось синхронизировать уведомления', error);
     });
     return;
   }
@@ -229,7 +229,7 @@ async function refreshRatesIfNeeded({ force = false, notify = false } = {}) {
     store.setRates(next);
     if (notify) toast('Курсы обновлены');
   } catch (error) {
-    console.warn('[antisub] Не удалось обновить курсы', error);
+    console.warn('[subdune] Не удалось обновить курсы', error);
     if (notify) toast('Не удалось обновить курсы', 'error');
   }
 }

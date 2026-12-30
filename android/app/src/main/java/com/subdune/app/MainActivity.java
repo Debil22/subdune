@@ -1,4 +1,4 @@
-package com.antisub.app;
+package com.subdune.app;
 
 import android.graphics.Color;
 import android.os.Bundle;

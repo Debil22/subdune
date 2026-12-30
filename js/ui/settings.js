@@ -20,7 +20,7 @@ const PERMISSION_TEXT_WEB = {
 
 const PERMISSION_TEXT_NATIVE = {
   granted: 'Разрешены. Напоминания придут, даже если приложение закрыто.',
-  denied: 'Запрещены. Откройте настройки Android → «Приложения» → AntiSubscriptions → «Уведомления».',
+  denied: 'Запрещены. Откройте настройки Android → «Приложения» → Subdune → «Уведомления».',
   default: 'Ещё не запрашивались.',
   unsupported: 'Система не поддерживает локальные уведомления.',
 };
@@ -182,7 +182,7 @@ export function renderSettings(state) {
               <button class="btn" type="button" data-action="open-exact-alarm-settings">Настроить</button>
             </div>
             <p class="panel-note">
-              Разрешите AntiSubscriptions доступ «Будильники и напоминания», иначе Android может
+              Разрешите Subdune доступ «Будильники и напоминания», иначе Android может
               доставить напоминание с задержкой.
             </p>
           `

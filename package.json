@@ -1,9 +1,9 @@
 {
-  "name": "antisubscriptions",
+  "name": "subdune",
   "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "AntiSubscriptions — Android-приложение для учёта подписок",
+  "description": "Subdune — Android-приложение для учёта подписок",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

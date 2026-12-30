@@ -10,7 +10,7 @@ import { RATE_REFRESH_IDS, cloneFallbackRates } from './rates.js';
 import { todayISO } from './utils/date.js';
 import { createSafeStorage } from './utils/storage.js';
 
-export const STORAGE_KEY = 'antisub:state:v1';
+export const STORAGE_KEY = 'subdune:state:v1';
 
 export const DEFAULT_SETTINGS = {
   currency: 'RUB',
@@ -83,7 +83,7 @@ export class Store {
             : cloneFallbackRates(),
       };
     } catch (error) {
-      console.warn('[antisub] Не удалось прочитать сохранённые данные', error);
+      console.warn('[subdune] Не удалось прочитать сохранённые данные', error);
       return defaultState();
     }
   }
@@ -92,7 +92,7 @@ export class Store {
     try {
       this.storage.setItem(this.key, JSON.stringify(this.state));
     } catch (error) {
-      console.warn('[antisub] Не удалось сохранить данные', error);
+      console.warn('[subdune] Не удалось сохранить данные', error);
     }
   }
 

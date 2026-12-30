@@ -170,6 +170,6 @@ export async function fetchRates(base = 'USD') {
     errors.push(error);
   }
 
-  console.warn('[antisub] Не удалось загрузить курсы', errors);
+  console.warn('[subdune] Не удалось загрузить курсы', errors);
   throw new Error('Не удалось загрузить курсы валют.');
 }

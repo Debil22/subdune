@@ -11,7 +11,7 @@ import { Share } from '@capacitor/share';
 import { todayISO } from '../utils/date.js';
 
 export async function exportDataFile(json) {
-  const fileName = `antisub-${todayISO()}.json`;
+  const fileName = `subdune-${todayISO()}.json`;
 
   if (!Capacitor.isNativePlatform()) {
     downloadInBrowser(fileName, json);
@@ -33,7 +33,7 @@ export async function exportDataFile(json) {
 
   try {
     await Share.share({
-      title: 'AntiSubscriptions',
+      title: 'Subdune',
       text: 'Резервная копия подписок',
       files: [uri],
       dialogTitle: 'Экспорт подписок',

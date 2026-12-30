@@ -12,7 +12,7 @@ import { parseISODate, relativeDays, todayISO } from '../utils/date.js';
 import { formatMoney } from '../utils/format.js';
 import { createSafeStorage } from '../utils/storage.js';
 
-const CHANNEL_ID = 'antisub-reminders';
+const CHANNEL_ID = 'subdune-reminders';
 const NOTIFY_HOUR = 10;
 const MAX_NOTIFICATION_ID = 2147483647;
 
@@ -45,7 +45,7 @@ export async function refreshNotificationPermission() {
     const status = await LocalNotifications.checkPermissions();
     nativePermission = status.display || 'unknown';
   } catch (error) {
-    console.warn('[antisub] Не удалось проверить разрешения на уведомления', error);
+    console.warn('[subdune] Не удалось проверить разрешения на уведомления', error);
     nativePermission = 'unsupported';
   }
 
@@ -63,7 +63,7 @@ export async function requestNotificationPermission() {
     nativePermission = status.display || 'unknown';
     if (nativePermission === 'granted') await ensureChannel();
   } catch (error) {
-    console.warn('[antisub] Не удалось запросить разрешения на уведомления', error);
+    console.warn('[subdune] Не удалось запросить разрешения на уведомления', error);
     nativePermission = 'unsupported';
   }
 
@@ -83,7 +83,7 @@ export async function refreshExactAlarmStatus() {
     const status = await LocalNotifications.checkExactNotificationSetting();
     exactAlarmStatus = status.exact_alarm || 'unknown';
   } catch (error) {
-    console.warn('[antisub] Не удалось проверить доступ к точным будильникам', error);
+    console.warn('[subdune] Не удалось проверить доступ к точным будильникам', error);
     exactAlarmStatus = 'unsupported';
   }
 
@@ -97,7 +97,7 @@ export async function openExactAlarmSettings() {
     await LocalNotifications.changeExactNotificationSetting();
     return true;
   } catch (error) {
-    console.warn('[antisub] Не удалось открыть настройки будильников', error);
+    console.warn('[subdune] Не удалось открыть настройки будильников', error);
     return false;
   }
 }
@@ -166,7 +166,7 @@ async function scheduleAll(reminders, currency, rates) {
       )}, ${relativeDays(reminder.daysLeft)}`,
       channelId: CHANNEL_ID,
       schedule: { at, allowWhileIdle: true },
-      smallIcon: 'ic_stat_antisub',
+      smallIcon: 'ic_stat_subdune',
       iconColor: '#8B7DFF',
       extra: {
         reminderId: reminder.id,
@@ -192,7 +192,7 @@ async function ensureChannel() {
       vibration: true,
     });
   } catch (error) {
-    console.warn('[antisub] Не удалось создать канал уведомлений', error);
+    console.warn('[subdune] Не удалось создать канал уведомлений', error);
   }
 }
 
@@ -219,7 +219,7 @@ export function notificationId(key) {
 
 /** Тестовое уведомление из настроек: проверить, что канал и разрешения работают. */
 export async function sendTestNotification() {
-  const title = 'AntiSubscriptions';
+  const title = 'Subdune';
   const body = 'Тестовое уведомление — напоминания работают.';
 
   if (!isNativeApp()) {
@@ -236,12 +236,12 @@ export async function sendTestNotification() {
   await LocalNotifications.schedule({
     notifications: [
       {
-        id: notificationId('antisub-test'),
+        id: notificationId('subdune-test'),
         title,
         body,
         channelId: CHANNEL_ID,
         schedule: { at: new Date(Date.now() + 5000) },
-        smallIcon: 'ic_stat_antisub',
+        smallIcon: 'ic_stat_subdune',
         iconColor: '#8B7DFF',
       },
     ],
@@ -269,7 +269,7 @@ export function notifyWebReminders(
   let shown = 0;
 
   for (const reminder of reminders) {
-    const key = `antisub:notified:${reminder.id}`;
+    const key = `subdune:notified:${reminder.id}`;
     if (storage.getItem(key) === nowISO) continue;
 
     try {
@@ -284,7 +284,7 @@ export function notifyWebReminders(
       storage.setItem(key, nowISO);
       shown += 1;
     } catch (error) {
-      console.warn('[antisub] Не удалось показать уведомление', error);
+      console.warn('[subdune] Не удалось показать уведомление', error);
     }
   }
 
