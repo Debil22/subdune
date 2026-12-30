@@ -1,0 +1,130 @@
+/** Демо-набор, чтобы сразу увидеть календарь, напоминания и экономию. */
+
+import { addDays, toISODate } from './utils/date.js';
+
+const day = (offset) => toISODate(addDays(new Date(), offset));
+
+export function createDemoSubscriptions() {
+  const base = {
+    status: 'active',
+    currency: 'RUB',
+    reminderDaysBefore: 3,
+    notes: '',
+    usageLog: [],
+  };
+
+  return [
+    {
+      ...base,
+      name: 'Кинопоиск',
+      price: 699,
+      cycle: 'monthly',
+      category: 'video',
+      startDate: day(-243),
+      lastUsedAt: day(-47),
+    },
+    {
+      ...base,
+      name: 'Яндекс Плюс',
+      price: 399,
+      cycle: 'monthly',
+      category: 'music',
+      startDate: day(-123),
+      lastUsedAt: day(-3),
+    },
+    {
+      ...base,
+      name: 'Spotify',
+      price: 299,
+      cycle: 'monthly',
+      category: 'music',
+      startDate: day(-401),
+      lastUsedAt: day(-95),
+    },
+    {
+      ...base,
+      name: 'Adobe Creative Cloud',
+      price: 3200,
+      cycle: 'monthly',
+      category: 'software',
+      startDate: day(-301),
+      lastUsedAt: day(-130),
+    },
+    {
+      ...base,
+      name: 'iCloud+ 200 ГБ',
+      price: 149,
+      cycle: 'monthly',
+      category: 'cloud',
+      startDate: day(-503),
+      lastUsedAt: day(-12),
+    },
+    {
+      ...base,
+      name: 'Notion Plus',
+      price: 800,
+      cycle: 'monthly',
+      category: 'software',
+      startDate: day(-151),
+      lastUsedAt: day(-41),
+    },
+    {
+      ...base,
+      name: 'Duolingo Super',
+      price: 999,
+      cycle: 'yearly',
+      category: 'education',
+      startDate: day(-331),
+      lastUsedAt: day(-75),
+    },
+    {
+      ...base,
+      name: 'Фитнес-клуб',
+      price: 2490,
+      cycle: 'monthly',
+      category: 'health',
+      startDate: day(-181),
+      lastUsedAt: day(-160),
+    },
+    {
+      ...base,
+      name: 'Dropbox Plus',
+      price: 1200,
+      cycle: 'monthly',
+      category: 'cloud',
+      startDate: day(-600),
+      lastUsedAt: day(-210),
+    },
+    {
+      ...base,
+      name: 'YouTube Premium',
+      price: 499,
+      cycle: 'monthly',
+      category: 'video',
+      startDate: day(-26),
+      trialEndsAt: day(4),
+      lastUsedAt: day(-1),
+      reminderDaysBefore: 7,
+      notes: 'Пробный период — проверить, нужен ли после окончания.',
+    },
+    {
+      ...base,
+      name: 'Figma Pro',
+      price: 1200,
+      cycle: 'monthly',
+      category: 'software',
+      startDate: day(-91),
+      lastUsedAt: day(-20),
+    },
+    {
+      ...base,
+      name: 'Литрес',
+      price: 399,
+      cycle: 'monthly',
+      category: 'education',
+      startDate: day(-400),
+      status: 'canceled',
+      lastUsedAt: day(-380),
+    },
+  ];
+}

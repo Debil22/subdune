@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.log
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/
+android/local.properties
+android/.idea/
+android/captures/
+
+# Generated Capacitor files
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+
+# Signing and secrets
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+keystore.properties
+signing.properties
+google-services.json
+.env
+.env.*
+local.properties
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+*.iml
+.idea/
+.vscode/

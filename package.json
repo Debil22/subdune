@@ -1,0 +1,29 @@
+{
+  "name": "antisubscriptions",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "AntiSubscriptions — Android-приложение для учёта подписок",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js",
+    "cap:sync": "npm run build && cap sync android",
+    "android": "npm run cap:sync && cap open android",
+    "android:build": "npm run cap:sync && cd android && ./gradlew assembleDebug",
+    "android:install": "adb install -r android/app/build/outputs/apk/debug/app-debug.apk",
+    "android:logs": "adb logcat -s Capacitor/Console:V Capacitor:V"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.10",
+    "@capacitor/cli": "^7.6.10",
+    "@capacitor/core": "^7.6.10",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/local-notifications": "^7.0.7",
+    "@capacitor/share": "^7.0.4"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  }
+}
