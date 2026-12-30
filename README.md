@@ -1,388 +1,135 @@
-# AntiSubscriptions
+# Subdune
 
-Android-приложение для учёта подписок: календарь платежей, суммы за месяц и год, напоминания
-о продлении и конце пробного периода, список «давно не пользовался» и расчёт экономии.
+**Subdune** — Android-приложение для контроля подписок и регулярных списаний: календарь платежей, суммы за месяц и год, напоминания о продлении и конце пробного периода, список «давно не пользовался» и расчёт потенциальной экономии.
 
-Интерфейс — на чистом JavaScript (ES-модули), Android-оболочка — Capacitor 7.
-Данные хранятся локально на устройстве; интернет нужен только для обновления курсов валют.
-Сборка веб-части — Vite.
+Интерфейс написан на чистом JavaScript (ES-модули), Android-оболочка — Capacitor 7. Данные хранятся локально на устройстве; интернет нужен только для обновления курсов валют.
+
+![Главный экран Subdune](docs/screenshots/dashboard.png)
+
+## Возможности
+
+- обзор активных подписок, расходов за месяц и год;
+- календарь предстоящих платежей;
+- напоминания о продлении и окончании пробного периода;
+- отметки использования и список кандидатов на отмену;
+- расчёт экономии и пересчёт в выбранную валюту;
+- экспорт и импорт данных в JSON;
+- локальное хранение без аккаунта и облачной синхронизации.
 
 ## Стек
 
 | Слой | Технологии |
 | --- | --- |
 | UI | Vanilla JS, ES-модули, CSS, `<dialog>` |
-| Сборка | Vite 8 (`target: es2019`, `cssTarget: chrome87`) |
-| Android | Capacitor 7.6, Gradle 8.11, AGP 8.7, minSdk 23, targetSdk 35 |
+| Сборка web | Vite 8 (`target: es2019`, `cssTarget: chrome87`) |
+| Android | Capacitor 7.6.10, Gradle 8.11.1, Android Gradle Plugin 8.7.2 |
+| Android SDK | minSdk 23, compileSdk/targetSdk 35 |
 | Уведомления | `@capacitor/local-notifications` (Android), Notification API (браузер) |
 | Курсы валют | open.er-api.com + exchangerate-api.com, кэш и офлайн-снимок |
-| Файлы | `@capacitor/filesystem` + `@capacitor/share` (экспорт JSON) |
-| Хранение | `localStorage` внутри WebView |
-| Тесты | `node:test` (без браузера) |
+| Файлы | `@capacitor/filesystem`, `@capacitor/share` |
+| Хранение | `localStorage` внутри WebView, ключ `subdune:state:v1` |
+| Тесты | `node:test` (без браузера), 36 тестов |
 
-## Быстрый старт (веб-версия)
+## Требования
+
+- Node.js 20.19+ и npm;
+- JDK 21 (Capacitor 7.6 компилирует Android-модули под Java 21);
+- Android SDK: `platforms;android-35`, `build-tools;35.0.0`, `platform-tools`;
+- для установки на устройство — ADB и включённая USB-отладка.
+
+## Быстрый старт (web)
 
 ```bash
-cd /home/m3tr3x/antisub
 npm install
 npm run dev          # http://localhost:5173
 npm test             # 36 тестов чистой логики
 npm run build        # production-сборка в dist/
 ```
 
-В пустом приложении нажмите **«Загрузить пример»** — появятся 12 демо-подписок.
+В пустом приложении нажмите **«Загрузить пример»** — появятся демо-подписки.
 
 ## Сборка Android
 
-Нужны:
-
-- **JDK 21** — Capacitor 7.6 компилирует Android-модули под Java 21. JDK 17 не подойдёт.
-- **Android SDK**: `platforms;android-35`, `build-tools;35.0.0`, `platform-tools`.
-- Переменная `JAVA_HOME` и путь к SDK в `android/local.properties`.
-
-Пример для этой машины (JDK и SDK уже скачаны в домашний каталог):
+Укажите JDK 21 и путь к Android SDK. Файл `android/local.properties` не коммитится.
 
 ```bash
-export JAVA_HOME=$HOME/jdk21
-export PATH=$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH
-printf 'sdk.dir=%s\n' "$HOME/android-sdk" > android/local.properties
+export JAVA_HOME=/path/to/jdk-21
+export ANDROID_HOME=/path/to/android-sdk
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
+printf 'sdk.dir=%s\n' "$ANDROID_HOME" > android/local.properties
 
-cd /home/m3tr3x/antisub
-npm run android:build
-# APK: android/app/build/outputs/apk/debug/app-debug.apk
+npm run cap:sync     # сборка web + копирование dist/ и плагинов в android/
+cd android
+./gradlew assembleDebug
+./gradlew assembleRelease
 ```
 
-Установка на подключённое устройство:
+Готовые APK:
+
+- `android/app/build/outputs/apk/debug/app-debug.apk`
+- `android/app/build/outputs/apk/release/app-release.apk`
+
+### Подпись release-сборки
+
+Release подписывается, если рядом с `android/settings.gradle` есть **неотслеживаемый git** файл `keystore.properties`:
+
+```properties
+storeFile=/absolute/path/to/subdune-release.jks
+storePassword=change-me
+keyAlias=subdune
+keyPassword=change-me
+```
+
+`storeFile` может быть абсолютным путём или путём относительно `android/app`. Без `keystore.properties` команда `assembleRelease` создаёт неподписанный APK. Keystore и пароли в репозиторий не добавляются.
+
+Debug- и release-сборки имеют одинаковый `applicationId` (`com.subdune.app`) и разные ключи подписи, поэтому перед переключением между ними приложение нужно удалить с устройства.
+
+### Установка на устройство
 
 ```bash
-npm run android:install
-# или
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+# или
+adb install -r android/app/build/outputs/apk/release/app-release.apk
 ```
 
-Открыть проект в Android Studio (если установлена):
+Проверка запуска и логов:
 
 ```bash
-npm run android        # build + cap sync + cap open android
+adb shell am start -n com.subdune.app/.MainActivity
+adb logcat -s Capacitor/Console:V Capacitor:V
 ```
 
-`npm run cap:sync` копирует `dist/` в `android/app/src/main/assets/public` и обновляет
-нативные плагины. Запускайте его после изменений в веб-части.
+## Скриншоты
 
-### Release-сборка
-
-Скелет собран под debug. Для release:
-
-1. Создайте keystore (`keytool -genkey ...`).
-2. Добавьте `signingConfigs` в `android/app/build.gradle` и `keystore.properties`
-   (не коммитить).
-3. `cd android && ./gradlew assembleRelease`.
-
-Подпись и публикация в Google Play в скелет не входят.
-
-## Совместимость Android 10–16
-
-Один APK с `minSdk 23` и `targetSdk 35`. Проверено на реальных устройствах:
-
-| Устройство | Система | WebView | Результат |
+| Подписки | Календарь | Экономия | Настройки |
 | --- | --- | --- | --- |
-| Samsung Galaxy A5 2016 (SM-A510F, 32-bit) | LineageOS 17.1, Android 10 | Chromium 97 | запуск, демо, форма, календарь, локальные уведомления, share-sheet, живые курсы и пересчёт валют |
-| Waydroid x86_64 | Android 13 | Chromium 111 | permission-диалог Android 13, уведомления, календарь |
+| [subscriptions.png](docs/screenshots/subscriptions.png) | [calendar.png](docs/screenshots/calendar.png) | [savings.png](docs/screenshots/savings.png) | [settings.png](docs/screenshots/settings.png) |
 
-Что сделано для старых WebView:
+Скриншоты сделаны на реальном устройстве Samsung SM-A510F (LineageOS 17.1, Android 10).
 
-- JS собирается под `es2019`, CSS — под Chrome 87; в бандле нет `??`, `?.` и
-  других конструкций новее целевой версии.
-- Убраны `color-mix()` и `:has()`: вместо них обычные rgba-переменные и классы.
-  Интерфейс одинаково выглядит на Chromium 97 и на актуальном.
-- На устройствах с 2 ГБ RAM (`navigator.deviceMemory <= 2`) включается `is-lite`:
-  отключаются blur-эффекты, чтобы не тормозить.
-- Ошибка загрузки модуля показывается поверх экрана с текстом и версией WebView,
-  а не превращается в чёрный экран.
+## Структура проекта
 
-Различия по версиям Android:
-
-- **10**: разрешение на уведомления не запрашивается, в настройках сразу «разрешены»;
-  спецдоступ к точным будильникам отсутствует.
-- **12+**: появляется доступ «Будильники и напоминания»; если он запрещён, в настройках
-  показывается кнопка «Настроить».
-- **13+**: системный запрос `POST_NOTIFICATIONS`.
-- **15/16**: edge-to-edge обрабатывается `adjustMarginsForEdgeToEdge: auto`.
-
-`targetSdk` пока 35: Android 16 запускает такие приложения. Переход на 36 потребует
-обновления AGP/Capacitor и делается отдельно.
-
-## Проверка в Waydroid
-
-Waydroid уже настроен на этой машине: Android 13 (SDK 33), WebView 111.
-
-```bash
-# контейнер требует root, сессия — обычный пользователь
-sudo waydroid container start
-waydroid session start            # в отдельном терминале
-waydroid status                   # ждём Container: RUNNING и IP 192.168.240.112
-```
-
-В этой сборке `adb connect` к Waydroid может остаться `unauthorized` (RSA-ключ не
-подтверждается). APK ставится через root-shell контейнера:
-
-```bash
-sudo waydroid shell -- sh -c 'cat > /data/local/tmp/antisub.apk' \
-  < android/app/build/outputs/apk/debug/app-debug.apk
-sudo waydroid shell -- pm install -r /data/local/tmp/antisub.apk
-sudo waydroid shell -- am start -n com.antisub.app/.MainActivity
-```
-
-Скриншоты и логи:
-
-```bash
-sudo waydroid shell -- sh -c 'screencap -p /data/local/tmp/shot.png'
-sudo waydroid shell -- cat /data/local/tmp/shot.png > /tmp/antisub.png
-
-sudo waydroid shell -- logcat -d -t 300 | grep -iE 'Capacitor|antisub|chromium'
-```
-
-Если после перезагрузки контейнер не стартует и в логах есть `Can't open /dev/binder`,
-создайте ссылки на binderfs-устройства (в этой системе они называются `anbox-*`):
-
-```bash
-sudo ln -sf /dev/binderfs/anbox-binder /dev/binder
-sudo ln -sf /dev/binderfs/anbox-vndbinder /dev/vndbinder
-sudo ln -sf /dev/binderfs/anbox-hwbinder /dev/hwbinder
-```
-
-Чек-лист (проверено в Waydroid):
-
-- [x] приложение запускается и показывает демо-данные;
-- [x] добавление подписки через форму и обновление сумм;
-- [x] календарь и переход по месяцам;
-- [x] настройки и данные сохраняются после перезапуска/переустановки APK;
-- [x] «Разрешить уведомления» показывает системный запрос Android 13;
-- [x] локальное уведомление приходит в шторку (канал «Напоминания о подписках»);
-- [x] экспорт открывает системный share-sheet с JSON-файлом;
-- [ ] импорт JSON и удаление — проверить на реальном устройстве.
-
-В «голом» Waydroid нет приложений, принимающих файлы, поэтому share-sheet может
-показать «No apps can perform this action» — это ограничение образа, а не приложения.
-На обычном телефоне там будут «Файлы», почта и мессенджеры.
-
-## Что уже есть
-
-- **Подписки**: добавление, редактирование, удаление, пауза/возврат, категории, заметки,
-  произвольный интервал, пробный период, отметка «Использую».
-- **Календарь**: платежи по дням, сумма фактических списаний месяца, переход по месяцам;
-  клик по дню открывает форму с этой датой.
-- **Суммы**: нормализованная стоимость в месяц/год, число активных подписок и триалов.
-- **Валюты**: у каждой подписки своя валюта, итоги пересчитываются в выбранную базовую;
-  в карточке видно исходную цену и примерный эквивалент.
-- **Курсы валют**: обновление при запуске, раз в час/день/неделю или вручную; кэш,
-  дата обновления, источник и офлайн-снимок на случай отсутствия сети.
-- **Напоминания**: за N дней до продления или конца триала; окно глобальное и отдельное
-  для подписки. В Android — заранее запланированные локальные уведомления.
-- **«Давно не пользовался»**: от последней отметки (или даты добавления), порог настраивается.
-- **Экономия**: потенциал в месяц/год, оценка потраченного, кандидаты на отмену.
-- **Данные**: экспорт/импорт JSON, сброс, демо-набор. На Android экспорт уходит в
-  системное меню «Поделиться», в браузере — скачивается файл.
-
-## Интерфейс
-
-- На телефонах — **нижняя навигация** с иконками и подписями; на широких экранах
-  остаются вкладки в шапке.
-- Адаптив под разные экраны: 320–720 px — телефонная раскладка, 721–900 px — планшет
-  с двумя колонками статистики, 901+ — четыре карточки и две панели; на ландшафтных
-  телефонах шапка и навигация сжимаются, подписи нижнего меню скрываются.
-- Учтены `env(safe-area-inset-*)` для вырезов и жестовой навигации; контент не липнет
-  к краям.
-- Компактная шапка с одной основной кнопкой «+ Подписка», крупные зоны нажатия,
-  аккуратные карточки и двухколоночная статистика на узком экране. На 320 px кнопка
-  добавления превращается в «+».
-- Модальная форма подстраивается под клавиатуру и не уезжает под неё; футер с кнопками
-  остаётся доступным, на очень узких экранах кнопки встают в столбик.
-- Переходы между разделами сопровождаются короткой анимацией, но первый экран
-  показывается сразу, без «пустого» кадра.
-- Тёмная тема на всех этапах запуска: splash, `windowBackground`, фон WebView и
-  inline-CSS до загрузки основного бандла — белой вспышки при открытии нет.
-
-Проверенные размеры вьюпорта: **320×700**, **390×844**, **640×360** (ландшафт),
-**768×1024** (планшет), **844×390** (ландшафт), **1024×768**, **1280×900**, **1440×900**.
-
-## Структура
-
-```
-antisub/
-├── index.html                  # оболочка: шапка, вкладки, <dialog>, #view
-├── css/styles.css              # тёмная тема, адаптив, календарь
+```text
+.
+├── index.html              # точка входа web-части
+├── css/styles.css
 ├── js/
-│   ├── app.js                  # hash-роутинг, события, форма, тосты, запуск
-│   ├── models.js               # циклы, категории, нормализация, валидация
-│   ├── store.js                # состояние + localStorage + подписки на изменения
-│   ├── billing.js              # monthly/yearly cost, nextPaymentDate, occurrences
-│   ├── insights.js             # daysUnused, findUnused, savingsSummary
-│   ├── reminders.js            # расчёт напоминаний (чистая логика)
-│   ├── demo.js                 # демо-набор с относительными датами
-│   ├── platform/
-│   │   ├── notifications.js    # LocalNotifications + web fallback
-│   │   └── files.js            # экспорт JSON: Filesystem + Share / download
-│   ├── ui/                     # dashboard, subscriptions, calendar, savings, settings, form
-│   └── utils/                  # даты, формат денег, безопасный storage
-├── tests/                      # node:test
-├── vite.config.js
-├── capacitor.config.json       # appId, webDir=dist, Android-настройки
-└── android/                    # нативный проект Capacitor (Gradle)
-    └── app/src/main/
-        ├── AndroidManifest.xml # разрешения на уведомления и exact alarms
-        ├── res/drawable/ic_stat_antisub.xml
-        └── assets/public/      # копия dist/ (генерируется cap sync)
+│   ├── app.js              # маршрутизация и связывание модулей
+│   ├── store.js            # состояние и localStorage
+│   ├── billing.js          # расчёты платежей и экономии
+│   ├── insights.js
+│   ├── reminders.js
+│   ├── platform/           # Capacitor: файлы, уведомления
+│   ├── ui/                 # экраны и компоненты
+│   └── utils/
+├── tests/                  # node:test
+├── android/                # Capacitor Android-проект
+│   └── app/src/main/java/com/subdune/app/MainActivity.java
+├── docs/screenshots/
+├── capacitor.config.json
+└── vite.config.js
 ```
 
-Поток данных: действие → `store.add/update/...` → `commit()` → `persist()` + событие →
-`app.js` перерисовывает `#view` и планирует уведомления. Вьюхи — чистые функции
-`(state, ui) => HTML`.
+## Лицензия
 
-## Уведомления в Android
-
-- Канал `antisub-reminders`, важность 4, звук/вибрация по умолчанию.
-- Время показа — **10:00** дня напоминания. Если это время уже прошло, уведомление
-  не планируется: пользователь и так видит напоминание в приложении, а повторные
-  всплывашки при каждом запуске не нужны. Кнопка «Проверить уведомление» планирует
-  тестовое через 5 секунд.
-- Перед каждой синхронизацией отменяются ранее запланированные уведомления приложения,
-  затем создаются заново — так нет дублей.
-- Синхронизация запускается при старте, при каждом изменении данных, при возврате
-  в приложение и раз в 30 минут, пока оно открыто. После перезагрузки Android плагин
-  восстанавливает расписание.
-- Нужно разрешение `POST_NOTIFICATIONS` (Android 13+): кнопка в настройках.
-- Для точного времени используется `SCHEDULE_EXACT_ALARM`. На Android 12+ это
-  специальный доступ; если он не выдан, в настройках появляется кнопка «Настроить»,
-  а система может доставить уведомление с задержкой (плагин откатывается на inexact alarm).
-- Кнопка **«Проверить уведомление»** в настройках планирует локальное уведомление
-  через 5 секунд — удобно для проверки на устройстве.
-
-Ограничения: уведомления локальные, без сервера. Если данные изменились на другом
-устройстве, напоминания там не обновятся. Push и синхронизация — в roadmap.
-
-## Модель данных
-
-Ключ `localStorage`: `antisub:state:v1`.
-
-```json
-{
-  "version": 1,
-  "settings": {
-    "currency": "RUB",
-    "rateRefresh": "daily",
-    "unusedAfterDays": 30,
-    "reminderDaysBefore": 3,
-    "notificationsEnabled": false
-  },
-  "rates": {
-    "base": "USD",
-    "values": { "USD": 1, "RUB": 82.02, "EUR": 0.91, "KZT": 449.86 },
-    "fetchedAt": "2026-11-20T18:54:00.000Z",
-    "date": "2026-11-20",
-    "source": "open.er-api.com"
-  },
-  "subscriptions": [
-    {
-      "id": "uuid",
-      "name": "Кинопоиск",
-      "price": 699,
-      "currency": "RUB",
-      "cycle": "monthly",
-      "customDays": null,
-      "startDate": "2026-03-20",
-      "trialEndsAt": null,
-      "status": "active",
-      "category": "video",
-      "reminderDaysBefore": 3,
-      "notes": "",
-      "lastUsedAt": "2026-10-02",
-      "usageLog": [{ "at": "2026-10-02", "note": "" }],
-      "createdAt": "2026-03-20T12:00:00.000Z",
-      "updatedAt": "2026-11-18T12:00:00.000Z"
-    }
-  ]
-}
-```
-
-- `currency` у подписки — валюта цены; `settings.currency` — валюта отображения итогов.
-- `settings.rateRefresh`: `launch | hourly | daily | weekly | manual`.
-- `rates.base` — база курсов (USD), `rates.values[CODE]` — сколько единиц валюты за 1 USD.
-  `fetchedAt` — когда курс реально загружен, `date` — дата источника, `source` — провайдер
-  или `offline` для встроенного снимка.
-- `cycle`: `weekly | monthly | quarterly | semiannual | yearly | custom`.
-- `status`: `active | paused | canceled`; в суммах и календаре только `active`.
-- `startDate` — начало подписки/первый платёж; `trialEndsAt` — конец триала, от него
-  считается первый платёж и дальнейший цикл.
-- Даты подписок — строки `YYYY-MM-DD` (локальные).
-
-## Формулы
-
-**В месяц** (`billing.monthlyCost`):
-
-| Цикл | Формула |
-| --- | --- |
-| monthly | `price` |
-| quarterly | `price / 3` |
-| semiannual | `price / 6` |
-| yearly | `price / 12` |
-| weekly | `price × (365.25 / 12 / 7)` ≈ `price × 4.348` |
-| custom | `price × (365.25 / 12 / customDays)` |
-
-Год = месяц × 12. Это нормализованная оценка, а не сумма конкретных списаний.
-
-**Пересчёт валют** (`rates.convertAmount`): `amount × rate[to] / rate[from]`,
-где `rate[CODE]` — сколько единиц валюты за 1 единицу базы курсов. Например, при
-`1 USD = 82 ₽` подписка за `15,99 $` даёт `15,99 × 82 / 1 ≈ 1311 ₽`.
-Все итоги в интерфейсе считаются в `settings.currency`; исходная цена в карточке
-показывается в валюте подписки.
-
-**Дата платежа** (`billing.nextPaymentDate`): якорь `trialEndsAt || startDate`; для месячных
-циклов день прижимается к концу месяца (31 января → 28 февраля → 31 марта). Сегодняшний
-платёж считается предстоящим. Пока идёт триал, возвращается дата его окончания.
-
-**Экономия** (`insights.savingsSummary`): активные подписки с `daysUnused >= unusedAfterDays`.
-Потенциал — сумма их месячной стоимости, «уже потрачено» — `dailyCost × daysUnused`
-(оценка, истории цен пока нет).
-
-**Напоминания** (`reminders.getReminders`): окно `reminderDaysBefore` подписки или глобальное;
-дубль «триал + продление» в один день подавлен. В браузере уведомления дедуплицируются
-по дню; в Android расписание пересоздаётся целиком.
-
-## Как дорабатывать
-
-- **Новое поле подписки**: `models.normalizeSubscription` + `ui/form.js` (поле и
-  `readSubscriptionForm`) + вывод в `ui/components.js`.
-- **Новый цикл оплаты**: `models.CYCLES` + ветки в `billing.monthlyCost/occurrenceDate`.
-- **Курсы валют**: добавить нового провайдера в `js/rates.js` или обновить
-  `js/rates-fallback.js`; UI и пересчёт уже отделены от источника.
-- **Графики**: `billing.monthCharges` уже отдаёт фактические списания по месяцу.
-- **Синхронизация**: заменить `Store.persist/read` на API-клиент; UI и формулы не изменятся.
-- **PWA/веб-версия**: Vite-сборка уже есть, можно добавить manifest и service worker.
-- **Импорт из банка/почты**: нормализовать найденные списания в объект подписки и передать
-  в `store.importJSON`/`store.add`.
-- **Более честная экономия**: хранить историю цен и дату отмены.
-- **Android-специфика**: подпись release, deep links, виджет «ближайший платёж».
-
-## Тесты и ограничения
-
-```bash
-npm test
-```
-
-Покрыто: даты и прижатие месяца, расчёт стоимости, даты платежей и триалы, напоминания,
-неиспользование/экономия, пересчёт валют и политики обновления курсов, store
-(CRUD, настройки, миграция старых данных, импорт/экспорт, reset).
-
-Ограничения скелета:
-
-- Нет синхронизации и облака: данные только в WebView этого устройства.
-- Курсы валют зависят от внешнего API; при отсутствии сети используются сохранённые
-  или встроенные курсы (их точность — ориентировочная).
-- «Давно не пользовался» зависит от отметок «Использую».
-- Удаление/сброс подтверждаются нативным `confirm()`.
-- Нет фоновой синхронизации расписания: изменения, сделанные при закрытом приложении,
-  невозможны, поэтому расписание пересоздаётся при запуске и изменениях.
-- Release-подпись и публикация в Google Play не настроены; иконка, splash и
-  уведомления уже брендированы.
-- Импорт JSON через системный file picker на реальном устройстве не проверялся.
+[MIT](LICENSE)
